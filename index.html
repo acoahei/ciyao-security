@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>词钥安全 · CiYao Security</title>
+    <meta name="description" content="词钥安全 CiYao Security — BIP39 助记词找回服务。仅限钱包主人本人，找回成功收费 40%，不成功不收费，离线处理，词料结案销毁。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #07090d;
+        --bg-2: #0a0e14;
+        --panel: #0d1219;
+        --panel-2: #101724;
+        --tile: #131c2a;
+        --line: #1b2637;
+        --line-2: #2a3a55;
+        --ink: #eaf0f7;
+        --ink-2: #9dafc4;
+        --ink-3: #5f7189;
+        --steel: #5b93f5;
+        --steel-2: #93baff;
+        --steel-deep: #2e5cb0;
+        --steel-ink: #ffffff;
+        --amber: #d9a94f;
+        --danger: #e58a7d;
+        --danger-line: #4a2a24;
+        --danger-bg: #1c1210;
+        --ok-bg: #0d1f18;
+        --warn-bg: #20180b;
+        --warn: #e0b34e;
+        --glow: 0 0 90px rgba(91, 147, 245, .14);
+        --shadow: 0 30px 80px rgba(0, 0, 0, .55);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+      a { color: var(--steel-2); }
+      ::selection { background: var(--steel-deep); color: #fff; }
+
+      /* ---------- nav ---------- */
+      header.nav {
+        position: sticky; top: 0; z-index: 50;
+        background: rgba(7, 9, 13, .82);
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--line);
+      }
+      .nav-in { display: flex; align-items: center; gap: 18px; min-height: 66px; }
+      .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); flex: none; }
+      .brand svg { display: block; filter: drop-shadow(0 0 10px rgba(91,147,245,.45)); }
+      .brand-name { font-weight: 900; font-size: 19px; letter-spacing: .04em; line-height: 1.1; }
+      .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: .26em; color: var(--ink-3); line-height: 1.3; }
+      nav.links { display: flex; gap: 2px; margin-left: auto; }
+      nav.links a {
+        color: var(--ink-2); text-decoration: none; font-size: 14px; font-weight: 500;
+        padding: 10px 11px; min-height: 40px; display: inline-flex; align-items: center; border-radius: 8px;
+        transition: color .2s, background .2s;
+      }
+      nav.links a:hover { color: var(--ink); background: var(--panel-2); }
+      .lang-btn {
+        flex: none; margin-left: 8px; cursor: pointer;
+        font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700;
+        background: transparent; color: var(--steel-2);
+        border: 1px solid var(--line-2); border-radius: 999px; padding: 8px 15px; min-height: 38px;
+        transition: border-color .2s, color .2s;
+      }
+      .lang-btn:hover { border-color: var(--steel); color: #fff; }
+      @media (max-width: 980px) { nav.links a:nth-child(n+4) { display: none; } }
+      @media (max-width: 600px) { nav.links { display: none; } .lang-btn { margin-left: auto; } }
+
+      /* ---------- hero ---------- */
+      .hero {
+        position: relative;
+        padding: 96px 0 84px;
+        background:
+          radial-gradient(900px 480px at 78% -10%, rgba(91,147,245,.16), transparent 62%),
+          radial-gradient(640px 380px at 8% 110%, rgba(46,92,176,.10), transparent 60%),
+          linear-gradient(rgba(91,147,245,.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(91,147,245,.045) 1px, transparent 1px),
+          var(--bg);
+        background-size: auto, auto, 54px 54px, 54px 54px, auto;
+        border-bottom: 1px solid var(--line);
+        overflow: hidden;
+      }
+      .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; position: relative; }
+      @media (max-width: 940px) { .hero-grid { grid-template-columns: 1fr; gap: 44px; } .hero { padding: 64px 0 60px; } }
+      .hero-tag {
+        display: inline-flex; align-items: center; gap: 9px;
+        font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 600; letter-spacing: .18em;
+        color: var(--steel-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 7px 14px;
+        background: rgba(13, 18, 25, .7);
+      }
+      .hero-tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--steel); box-shadow: 0 0 10px var(--steel); }
+      h1 { font-size: clamp(38px, 5.6vw, 66px); line-height: 1.14; font-weight: 900; margin: 26px 0 22px; letter-spacing: .01em; }
+      h1 .hl { color: var(--steel-2); text-shadow: 0 0 34px rgba(91,147,245,.35); }
+      .hero-sub { font-size: clamp(16px, 1.8vw, 18.5px); color: var(--ink-2); margin: 0 0 32px; max-width: 33em; }
+      .hero-sub strong { color: var(--ink); }
+      .hero-cta { display: flex; flex-wrap: wrap; gap: 13px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 52px; padding: 13px 26px; border-radius: 12px;
+        font-size: 15.5px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid transparent;
+        font-family: inherit; transition: transform .2s, box-shadow .2s, border-color .2s, background .2s;
+      }
+      .btn-primary { background: linear-gradient(180deg, #4a84e8, #2e5cb0); color: #fff; box-shadow: 0 12px 34px rgba(46,92,176,.42), inset 0 1px 0 rgba(255,255,255,.22); }
+      .btn-primary:hover { box-shadow: 0 16px 42px rgba(46,92,176,.55), inset 0 1px 0 rgba(255,255,255,.22); }
+      .btn-ghost { background: rgba(13,18,25,.6); color: var(--ink); border-color: var(--line-2); }
+      .btn-ghost:hover { border-color: var(--steel); color: var(--steel-2); }
+      .hero-note { margin-top: 22px; font-size: 13.5px; color: var(--ink-3); display: flex; gap: 9px; align-items: flex-start; max-width: 36em; }
+      .hero-note svg { flex: none; margin-top: 3px; }
+
+      /* hero visual: shield + mnemonic device */
+      .visual { position: relative; }
+      .shield-stage { display: flex; justify-content: center; margin-bottom: -34px; position: relative; z-index: 2; }
+      .shield-wrap { position: relative; width: 148px; height: 148px; display: grid; place-items: center; }
+      .shield-wrap::before {
+        content: ""; position: absolute; inset: 0; border-radius: 50%;
+        background: radial-gradient(circle, rgba(91,147,245,.28), rgba(91,147,245,.05) 58%, transparent 72%);
+      }
+      .shield-wrap::after {
+        content: ""; position: absolute; inset: 14px; border-radius: 50%;
+        border: 1px solid rgba(91,147,245,.30);
+      }
+      .shield-wrap svg { position: relative; filter: drop-shadow(0 0 22px rgba(91,147,245,.5)); }
+      .device {
+        background: linear-gradient(180deg, var(--panel-2), var(--panel));
+        border: 1px solid var(--line-2); border-radius: 20px;
+        padding: 46px 22px 22px; box-shadow: var(--shadow), var(--glow); color: var(--ink);
+        position: relative;
+      }
+      .device-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+      .device-title { font-family: "JetBrains Mono", monospace; font-size: 11.5px; letter-spacing: .2em; color: var(--ink-3); }
+      .device-state { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; color: var(--steel-2); display: inline-flex; align-items: center; gap: 7px; }
+      .device-state .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--steel); box-shadow: 0 0 9px var(--steel); }
+      .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      @media (max-width: 420px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+      .tile {
+        background: var(--tile); border: 1px solid var(--line); border-radius: 10px;
+        padding: 9px 10px 8px; min-height: 56px; transition: border-color .25s, background .25s, box-shadow .25s;
+      }
+      .tile .no { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--ink-3); letter-spacing: .08em; }
+      .tile .w { font-family: "JetBrains Mono", monospace; font-size: 15px; font-weight: 600; color: var(--ink); margin-top: 2px; word-break: break-all; }
+      .tile.scan { border-color: var(--steel); background: #16233c; box-shadow: 0 0 0 1px var(--steel), 0 0 18px rgba(91,147,245,.25); }
+      .tile.missing { border: 1px dashed var(--amber); background: #221a0d; }
+      .tile.missing .w { color: var(--amber); font-weight: 700; }
+      .tile.missing .no { color: var(--amber); }
+      .device-rows { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 7px; }
+      .device-row { display: flex; justify-content: space-between; gap: 12px; font-family: "JetBrains Mono", monospace; font-size: 12.5px; }
+      .device-row .k { color: var(--ink-3); }
+      .device-row .v { color: var(--ink); font-weight: 600; text-align: right; }
+      .device-row .v.steel { color: var(--steel-2); }
+      .device-cap { margin-top: 12px; font-size: 12px; color: var(--ink-3); font-family: "JetBrains Mono", monospace; }
+
+      /* ---------- trust strip ---------- */
+      .strip { border-bottom: 1px solid var(--line); background: var(--bg-2); }
+      .strip-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+      @media (max-width: 920px) { .strip-grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 480px) { .strip-grid { grid-template-columns: 1fr; } }
+      .strip-item { padding: 26px 22px; border-left: 1px solid var(--line); }
+      .strip-item:first-child { border-left: none; }
+      @media (max-width: 920px) { .strip-item:nth-child(odd) { border-left: none; } .strip-item:nth-child(n+3) { border-top: 1px solid var(--line); } }
+      @media (max-width: 480px) { .strip-item { border-left: none; border-top: 1px solid var(--line); } .strip-item:first-child { border-top: none; } }
+      .strip-big { font-size: 21px; font-weight: 900; line-height: 1.3; }
+      .strip-big .mono { font-size: 21px; color: var(--steel-2); }
+      .strip-small { font-size: 13.5px; color: var(--ink-2); margin-top: 5px; }
+
+      /* ---------- sections ---------- */
+      section.block { padding: 92px 0 10px; }
+      .sec-head { display: flex; align-items: baseline; gap: 18px; border-bottom: 1px solid var(--line-2); padding-bottom: 18px; margin-bottom: 34px; }
+      .sec-no { font-family: "JetBrains Mono", monospace; font-size: 14px; font-weight: 700; color: var(--steel); }
+      h2 { font-size: clamp(27px, 3.6vw, 38px); font-weight: 900; margin: 0; line-height: 1.25; letter-spacing: .01em; }
+      .sec-en { margin-left: auto; font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .22em; color: var(--ink-3); text-align: right; }
+      @media (max-width: 560px) { .sec-en { display: none; } section.block { padding-top: 68px; } }
+      .lead { color: var(--ink-2); max-width: 46em; margin: 0 0 28px; font-size: 16.5px; }
+      .lead strong { color: var(--ink); }
+
+      /* services table */
+      .bench-badge {
+        display: inline-flex; align-items: center; gap: 9px; margin-bottom: 16px;
+        border: 1px solid var(--amber); color: var(--amber); border-radius: 999px;
+        font-size: 13px; font-weight: 700; padding: 7px 15px; background: rgba(217,169,79,.07);
+      }
+      .table-wrap { border: 1px solid var(--line-2); border-radius: 16px; overflow: hidden; background: var(--panel); box-shadow: var(--shadow); }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 17px 20px; vertical-align: top; }
+      thead th { font-size: 12.5px; letter-spacing: .12em; color: var(--ink-3); font-weight: 700; background: var(--panel-2); border-bottom: 1px solid var(--line); }
+      tbody tr + tr td { border-top: 1px solid var(--line); }
+      td.scenario { font-weight: 700; white-space: nowrap; }
+      td.bench { font-family: "JetBrains Mono", monospace; font-size: 13.5px; font-weight: 600; color: var(--steel-2); white-space: nowrap; }
+      td.desc { color: var(--ink-2); font-size: 14.5px; }
+      @media (max-width: 720px) {
+        thead { display: none; }
+        table, tbody, tr, td { display: block; width: 100%; }
+        tbody tr { padding: 6px 0; }
+        tbody tr + tr { border-top: 1px solid var(--line); }
+        tbody tr td { border-top: none !important; padding: 5px 20px; }
+        td.scenario { padding-top: 14px; white-space: normal; }
+        td.bench { padding-bottom: 14px; white-space: normal; }
+      }
+      .bench-note { font-size: 13.5px; color: var(--ink-3); margin-top: 14px; }
+      .bench-note strong { color: var(--amber); }
+
+      .decline {
+        margin-top: 30px; background: var(--danger-bg); border: 1px solid var(--danger-line);
+        border-radius: 16px; padding: 24px 26px;
+      }
+      .decline h3 { margin: 0 0 13px; font-size: 17px; font-weight: 900; color: var(--danger); }
+      .decline ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+      .decline li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: var(--ink-2); }
+      .decline li svg { flex: none; margin-top: 5px; }
+
+      .dlv-note {
+        margin-top: 30px; display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start;
+        background: var(--panel); border: 1px solid var(--line-2); border-radius: 16px; padding: 26px 28px;
+      }
+      @media (max-width: 640px) { .dlv-note { grid-template-columns: 1fr; } }
+      .dlv-note .mark {
+        width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center;
+        background: rgba(91,147,245,.12); border: 1px solid var(--line-2);
+      }
+      .dlv-note h3 { margin: 0 0 7px; font-size: 18px; font-weight: 900; }
+      .dlv-note p { margin: 0; font-size: 15px; color: var(--ink-2); max-width: 52em; }
+
+      /* rules */
+      .rules { display: grid; gap: 0; border-top: 1px solid var(--line); }
+      .rule { display: grid; grid-template-columns: 78px 1fr; gap: 20px; padding: 26px 4px; border-bottom: 1px solid var(--line); }
+      @media (max-width: 560px) { .rule { grid-template-columns: 50px 1fr; gap: 13px; } }
+      .rule-no { font-family: "JetBrains Mono", monospace; font-size: 25px; font-weight: 700; color: var(--steel); line-height: 1.25; }
+      .rule h3 { margin: 0 0 7px; font-size: 18.5px; font-weight: 900; }
+      .rule p { margin: 0; color: var(--ink-2); font-size: 15px; max-width: 54em; }
+      .rule p strong { color: var(--ink); }
+
+      /* process — 3 steps */
+      .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      @media (max-width: 900px) { .steps { grid-template-columns: 1fr; } }
+      .step {
+        position: relative; background: linear-gradient(180deg, var(--panel-2), var(--panel));
+        border: 1px solid var(--line-2); border-radius: 18px; padding: 30px 26px 26px; overflow: hidden;
+      }
+      .step-ghost {
+        position: absolute; top: -16px; right: 10px; font-family: "JetBrains Mono", monospace;
+        font-size: 96px; font-weight: 700; color: rgba(91,147,245,.09); line-height: 1; pointer-events: none;
+      }
+      .step-no { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; color: var(--steel-2); letter-spacing: .16em; }
+      .step h3 { margin: 12px 0 9px; font-size: 20px; font-weight: 900; position: relative; }
+      .step p { margin: 0; font-size: 14.5px; color: var(--ink-2); position: relative; }
+      .step .quote {
+        margin-top: 16px; position: relative;
+        background: rgba(91,147,245,.08); border: 1px solid var(--line-2); border-radius: 12px;
+        padding: 14px 16px; font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.6;
+      }
+      .step .quote::before { content: "“"; color: var(--steel); font-weight: 900; }
+      .step .quote::after { content: "”"; color: var(--steel); font-weight: 900; }
+      .after {
+        margin-top: 16px; border: 1px dashed var(--line-2); border-radius: 18px; padding: 26px 28px;
+        background: rgba(13,18,25,.55);
+      }
+      .after h3 { margin: 0 0 8px; font-size: 18px; font-weight: 900; }
+      .after h3 .steel { color: var(--steel-2); }
+      .after p { margin: 0 0 14px; color: var(--ink-2); font-size: 15px; }
+      .after ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 9px; }
+      .after li {
+        font-size: 13.5px; font-weight: 600; color: var(--ink-2);
+        border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 8px 15px;
+        display: inline-flex; align-items: center; gap: 8px; min-height: 38px;
+      }
+      .after li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--steel); flex: none; }
+
+      /* fee */
+      .fee-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 44px; align-items: start; }
+      @media (max-width: 820px) { .fee-grid { grid-template-columns: 1fr; gap: 24px; } }
+      .fee-big {
+        font-family: "JetBrains Mono", monospace; font-size: clamp(76px, 11vw, 124px); font-weight: 700; line-height: 1;
+        color: var(--steel-2); text-shadow: 0 0 46px rgba(91,147,245,.35);
+      }
+      .fee-big-label { font-size: 20px; font-weight: 900; margin-top: 12px; }
+      .fee-zero { margin-top: 16px; display: inline-block; font-weight: 700; font-size: 15px; background: var(--ok-bg); color: #6fd3a5; border: 1px solid #1d4032; border-radius: 10px; padding: 9px 16px; }
+      .fee-terms { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+      .fee-terms li { padding: 14px 2px; border-bottom: 1px solid var(--line); font-size: 15.5px; color: var(--ink-2); display: flex; gap: 11px; }
+      .fee-terms li:first-child { padding-top: 2px; }
+      .fee-terms li svg { flex: none; margin-top: 5px; }
+      .fee-terms li strong { color: var(--ink); }
+
+      /* checker */
+      .checker {
+        background: linear-gradient(180deg, var(--panel-2), var(--panel));
+        border: 1px solid var(--line-2); border-radius: 20px; padding: 32px; box-shadow: var(--shadow), var(--glow);
+      }
+      @media (max-width: 560px) { .checker { padding: 22px 17px; } }
+      fieldset { border: none; margin: 0 0 24px; padding: 0; }
+      legend { font-weight: 900; font-size: 16.5px; margin-bottom: 13px; padding: 0; }
+      .pills { display: flex; flex-wrap: wrap; gap: 9px; }
+      .pill { position: relative; }
+      .pill input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+      .pill span {
+        display: inline-flex; align-items: center; min-height: 44px; padding: 10px 17px;
+        border: 1px solid var(--line-2); border-radius: 999px; font-size: 14.5px; font-weight: 500;
+        background: var(--bg-2); color: var(--ink); cursor: pointer; transition: all .15s;
+      }
+      .pill span:hover { border-color: var(--steel); }
+      .pill input:checked + span { background: linear-gradient(180deg, #4a84e8, #2e5cb0); border-color: var(--steel); color: #fff; font-weight: 700; box-shadow: 0 8px 22px rgba(46,92,176,.4); }
+      .pill input:focus-visible + span { outline: 2px solid var(--steel-2); outline-offset: 2px; }
+      .verdict { border-radius: 14px; padding: 20px 22px; display: none; margin-top: 4px; border: 1px solid var(--line); }
+      .verdict.show { display: block; }
+      .verdict.ok { background: var(--ok-bg); border-color: #1d4032; }
+      .verdict.mid { background: var(--warn-bg); border-color: #453512; }
+      .verdict.no { background: var(--danger-bg); border-color: var(--danger-line); }
+      .verdict-title { font-weight: 900; font-size: 17px; display: flex; align-items: center; gap: 9px; }
+      .verdict.ok .verdict-title { color: #6fd3a5; }
+      .verdict.mid .verdict-title { color: var(--warn); }
+      .verdict.no .verdict-title { color: var(--danger); }
+      .verdict p { margin: 9px 0 0; font-size: 14.5px; color: var(--ink-2); }
+      .checker-actions { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 22px; align-items: center; }
+      .copy-ok { font-size: 14px; font-weight: 700; color: #6fd3a5; display: none; }
+      .copy-ok.show { display: inline; }
+      .btn[disabled] { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+      /* faq */
+      .faq { display: grid; gap: 11px; }
+      details.faq-item { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; transition: border-color .2s; }
+      details.faq-item[open] { border-color: var(--line-2); }
+      details.faq-item summary {
+        cursor: pointer; list-style: none; padding: 18px 22px; font-weight: 700; font-size: 16px;
+        display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 54px;
+      }
+      details.faq-item summary::-webkit-details-marker { display: none; }
+      details.faq-item summary .pm { font-family: "JetBrains Mono", monospace; color: var(--steel-2); font-size: 20px; font-weight: 700; flex: none; }
+      details.faq-item .faq-body { padding: 0 22px 20px; color: var(--ink-2); font-size: 15px; }
+      details.faq-item .faq-body p { margin: 0; }
+
+      /* warning + contact */
+      .warn-panel { background: #1a100d; border: 1px solid var(--danger-line); color: #f0ded8; border-radius: 18px; padding: 30px; }
+      .warn-panel h3 { margin: 0 0 15px; font-size: 19px; font-weight: 900; color: var(--danger); display: flex; gap: 10px; align-items: center; }
+      .warn-panel ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 11px; font-size: 15px; }
+      .warn-panel li { display: flex; gap: 10px; align-items: flex-start; }
+      .warn-panel li svg { flex: none; margin-top: 5px; }
+      .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+      @media (max-width: 820px) { .contact-grid { grid-template-columns: 1fr; } }
+      .contact-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
+      .contact-card h3 { margin: 0 0 12px; font-size: 17.5px; font-weight: 900; }
+      .contact-card p, .contact-card li { font-size: 15px; color: var(--ink-2); }
+      .contact-card p { margin: 0; }
+      .contact-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+      .contact-card li { display: flex; gap: 9px; align-items: flex-start; }
+      .contact-card li svg { flex: none; margin-top: 5px; }
+      .platforms { display: flex; flex-wrap: wrap; gap: 9px; margin: 15px 0 4px; }
+      .platforms span { font-family: "JetBrains Mono", monospace; font-size: 12.5px; font-weight: 600; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--ink); border-radius: 999px; padding: 7px 14px; min-height: 36px; display: inline-flex; align-items: center; }
+
+      footer { margin-top: 96px; border-top: 1px solid var(--line); padding: 32px 0 42px; background: var(--bg-2); }
+      .foot-in { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+      .foot-brand { display: flex; align-items: center; gap: 10px; font-weight: 900; }
+      .foot-note { font-size: 13px; color: var(--ink-3); }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .tile, .btn, nav.links a { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap nav-in">
+        <a class="brand" href="#top" aria-label="词钥安全 CiYao Security">
+          <svg width="30" height="30" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M24 3l15 5.4V22c0 10.4-6.4 18.6-15 23C15.4 40.6 9 32.4 9 22V8.4L24 3z" stroke="#5b93f5" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="24" cy="20" r="5" stroke="#93baff" stroke-width="3"/>
+            <path d="M24 25v8" stroke="#93baff" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <span>
+            <span class="brand-name" data-i18n="brand">词钥安全</span><br />
+            <span class="brand-sub">CIYAO SECURITY</span>
+          </span>
+        </a>
+        <nav class="links" aria-label="Sections">
+          <a href="#services" data-i18n="nav.services">服务范围</a>
+          <a href="#rules" data-i18n="nav.rules">安全铁律</a>
+          <a href="#process" data-i18n="nav.process">三步流程</a>
+          <a href="#fee" data-i18n="nav.fee">收费</a>
+          <a href="#check" data-i18n="nav.check">可行性自查</a>
+          <a href="#faq" data-i18n="nav.faq">常见问题</a>
+          <a href="#contact" data-i18n="nav.contact">联系我们</a>
+        </nav>
+        <button class="lang-btn" id="langBtn" type="button" aria-label="Switch language">EN</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- HERO -->
+      <div class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <span class="hero-tag"><span class="dot"></span><span data-i18n="hero.tag">BIP39 助记词找回 · MNEMONIC RECOVERY</span></span>
+            <h1><span data-i18n="hero.h1a">助记词丢了几个词，</span><br /><span class="hl" data-i18n="hero.h1b">不等于资产清零。</span></h1>
+            <p class="hero-sub" data-i18n="hero.sub">词钥安全只做一件事：帮钱包主人本人找回丢失的 BIP39 助记词。在离线隔离环境中，把缺失、错序、抄错的词逐一穷举校验回来。<strong>找回成功才收费，不成功不收费。</strong>你只需要做三件事，其余全部交给我们。</p>
+            <div class="hero-cta">
+              <a class="btn btn-primary" href="#process" data-i18n="hero.cta1">看三步流程</a>
+              <a class="btn btn-ghost" href="#check" data-i18n="hero.cta2">先做可行性自查</a>
+            </div>
+            <p class="hero-note">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" stroke="#5b93f5" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="#93baff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span data-i18n="hero.note">在普通聊天里，绝不要发送你的助记词——哪怕是残缺的。残缺词只通过我们指定的安全通道发送。任何在聊天里索要助记词、私钥或验证码的，都是冒充者。</span>
+            </p>
+          </div>
+          <div class="visual">
+            <div class="shield-stage" aria-hidden="true">
+              <div class="shield-wrap">
+                <svg width="104" height="104" viewBox="0 0 48 48" fill="none">
+                  <defs>
+                    <linearGradient id="shieldGrad" x1="9" y1="3" x2="39" y2="45" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#93baff"/><stop offset="1" stop-color="#2e5cb0"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M24 3l15 5.4V22c0 10.4-6.4 18.6-15 23C15.4 40.6 9 32.4 9 22V8.4L24 3z" stroke="url(#shieldGrad)" stroke-width="2.4" stroke-linejoin="round"/>
+                  <circle cx="24" cy="20" r="5" stroke="url(#shieldGrad)" stroke-width="2.4"/>
+                  <path d="M24 25v8" stroke="url(#shieldGrad)" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="device" aria-label="Mnemonic grid illustration">
+              <div class="device-head">
+                <span class="device-title">SEED PHRASE · 12 WORDS</span>
+                <span class="device-state"><span class="dot"></span><span data-i18n="dev.state">离线校验中</span></span>
+              </div>
+              <div class="tiles" id="tiles">
+                <div class="tile"><div class="no">01</div><div class="w">gravity</div></div>
+                <div class="tile"><div class="no">02</div><div class="w">harbor</div></div>
+                <div class="tile"><div class="no">03</div><div class="w">ivory</div></div>
+                <div class="tile"><div class="no">04</div><div class="w">jungle</div></div>
+                <div class="tile"><div class="no">05</div><div class="w">kitten</div></div>
+                <div class="tile"><div class="no">06</div><div class="w">ladder</div></div>
+                <div class="tile missing"><div class="no">07 · <span data-i18n="dev.missing">缺失</span></div><div class="w">?</div></div>
+                <div class="tile"><div class="no">08</div><div class="w">magnet</div></div>
+                <div class="tile"><div class="no">09</div><div class="w">noble</div></div>
+                <div class="tile"><div class="no">10</div><div class="w">ocean</div></div>
+                <div class="tile"><div class="no">11</div><div class="w">piano</div></div>
+                <div class="tile"><div class="no">12</div><div class="w">ribbon</div></div>
+              </div>
+              <div class="device-rows">
+                <div class="device-row"><span class="k" data-i18n="dev.r1k">已知部分</span><span class="v">11 / 12 <span data-i18n="dev.r1v">词</span></span></div>
+                <div class="device-row"><span class="k" data-i18n="dev.r2k">处理环境</span><span class="v" data-i18n="dev.r2v">离线隔离 · 不联网</span></div>
+                <div class="device-row"><span class="k" data-i18n="dev.r3k">候选空间</span><span class="v">2,048</span></div>
+                <div class="device-row"><span class="k" data-i18n="dev.r4k">可行性</span><span class="v steel" data-i18n="dev.r4v">高</span></div>
+              </div>
+              <p class="device-cap" data-i18n="dev.cap">// 示意网格：词语仅作演示，与任何真实钱包无关</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRUST STRIP -->
+      <div class="strip">
+        <div class="wrap strip-grid">
+          <div class="strip-item">
+            <div class="strip-big"><span class="mono">40%</span> <span data-i18n="strip.1b">成功费</span></div>
+            <div class="strip-small" data-i18n="strip.1s">找回成功后，按找回资产价值的 40% 结算</div>
+          </div>
+          <div class="strip-item">
+            <div class="strip-big" data-i18n="strip.2b">不成功 · 不收费</div>
+            <div class="strip-small" data-i18n="strip.2s">评估后认为不可行，同样不收取任何费用</div>
+          </div>
+          <div class="strip-item">
+            <div class="strip-big" data-i18n="strip.3b">仅限本人钱包</div>
+            <div class="strip-small" data-i18n="strip.3s">只帮钱包主人本人找回，不是本人的单不接</div>
+          </div>
+          <div class="strip-item">
+            <div class="strip-big" data-i18n="strip.4b">离线处理 · 结案销毁</div>
+            <div class="strip-small" data-i18n="strip.4s">找回运算全程不联网，客户词料在结案后销毁</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SERVICES -->
+      <section class="block" id="services">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-no">01</span>
+            <h2 data-i18n="svc.h">能接的情形</h2>
+            <span class="sec-en">WHAT WE CAN RECOVER</span>
+          </div>
+          <p class="lead" data-i18n="svc.lead">助记词遵循 BIP39 标准：每个词都来自一份 2048 词的公开词表，整串词自带校验位。只要缺失和错误还在可控范围内，正确组合就能被穷举出来并逐一验证。下面是我们内部自测得到的数据——<strong>仅作参考，我们不对任何个案承诺找回时间</strong>，有结果会第一时间通知你。</p>
+          <span class="bench-badge">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#d9a94f" stroke-width="2"/><path d="M12 8v5" stroke="#d9a94f" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.2" fill="#d9a94f"/></svg>
+            <span data-i18n="svc.badge">下表为内部自测参考，非服务承诺</span>
+          </span>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="svc.th1">情形</th>
+                  <th data-i18n="svc.th2">说明</th>
+                  <th data-i18n="svc.th3">内部自测（非承诺）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="scenario" data-i18n="svc.r1a">缺 1 个词</td>
+                  <td class="desc" data-i18n="svc.r1b">其余词与顺序完整——条件最标准的一种</td>
+                  <td class="bench" data-i18n="svc.r1c">约 3 秒</td>
+                </tr>
+                <tr>
+                  <td class="scenario" data-i18n="svc.r2a">缺 2 个词</td>
+                  <td class="desc" data-i18n="svc.r2b">缺失位置已知或未知均可评估，候选空间仍可控</td>
+                  <td class="bench" data-i18n="svc.r2c">约 60 秒</td>
+                </tr>
+                <tr>
+                  <td class="scenario" data-i18n="svc.r3a">词序错乱</td>
+                  <td class="desc" data-i18n="svc.r3b">12 / 24 个词都在，只是记录或输入时顺序记混了</td>
+                  <td class="bench" data-i18n="svc.r3c">约 6–9.5 小时</td>
+                </tr>
+                <tr>
+                  <td class="scenario" data-i18n="svc.r4a">抄写 / 拼写错误</td>
+                  <td class="desc" data-i18n="svc.r4b">个别词抄错字母，或把词形相近的词认错、记错</td>
+                  <td class="bench" data-i18n="svc.r4c">按编辑距离枚举校验</td>
+                </tr>
+                <tr>
+                  <td class="scenario" data-i18n="svc.r5a">缺 3 个词</td>
+                  <td class="desc" data-i18n="svc.r5b">组合空间显著变大，需要 GPU 算力，先评估再决定是否受理</td>
+                  <td class="bench" data-i18n="svc.r5c">CPU 约 109 小时 · 需 GPU</td>
+                </tr>
+                <tr>
+                  <td class="scenario" data-i18n="svc.r6a">隐藏钱包口令遗忘</td>
+                  <td class="desc" data-i18n="svc.r6b">BIP39 passphrase（第 25 个词）遗忘，但对长度、字符构成或片段有记忆</td>
+                  <td class="bench" data-i18n="svc.r6c">按线索强度单独评估</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="bench-note" data-i18n="svc.note">以上为词钥 2026 年 12 月在普通 CPU 环境下的内部自测数据，<strong>仅供内部参考，不是服务承诺</strong>。个案的实际情况随词数（12 / 24）、缺失位置与线索量而不同；我们不对找回时间作任何承诺，有结果第一时间通知你。</p>
+
+          <div class="decline">
+            <h3 data-i18n="dec.h">不接的情形</h3>
+            <ul>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#e58a7d" stroke-width="2.6" stroke-linecap="round"/></svg><span data-i18n="dec.1">缺 4 个词及以上，且没有其他可用线索——组合空间大到不切实际，我们不会给你虚假希望</span></li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#e58a7d" stroke-width="2.6" stroke-linecap="round"/></svg><span data-i18n="dec.2">不是你本人的钱包，或拒绝作出「钱包是我的」书面声明——一律不接</span></li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#e58a7d" stroke-width="2.6" stroke-linecap="round"/></svg><span data-i18n="dec.3">他人的钱包、来路不明的资产——一律拒绝，不议价</span></li>
+            </ul>
+          </div>
+
+          <div class="dlv-note">
+            <div class="mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="#5b93f5" stroke-width="2.2"/><path d="M15.5 15.5L21 21M18 18l2.5-2.5" stroke="#93baff" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <h3 data-i18n="dlv.h">地址不用你找</h3>
+              <p data-i18n="dlv.p">你不需要提供钱包地址，也不需要准备任何资料。如果你手边正好有地址，它能帮我们更快校验；没有也没关系——我们会自己在链上扫描核查。找地址、查资产、核对链上记录，这些都是我们的工作，不是你的作业。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RULES -->
+      <section class="block" id="rules">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-no">02</span>
+            <h2 data-i18n="rules.h">安全铁律</h2>
+            <span class="sec-en">NON-NEGOTIABLE RULES</span>
+          </div>
+          <p class="lead" data-i18n="rules.lead">找回助记词这件事，天然站在信任的刀刃上：你怕我们拿走你的币，骗子也正冒用这类服务的名义行骗。所以我们把规则全部写在明处——任何一条被打破，交易就不成立。</p>
+          <div class="rules">
+            <div class="rule">
+              <div class="rule-no">R1</div>
+              <div>
+                <h3 data-i18n="rules.1h">聊天里绝不发词</h3>
+                <p data-i18n="rules.1p">普通聊天、私信、邮件里，<strong>不要发送任何助记词——完整的、残缺的都不行</strong>。残缺词只在正式受理后，通过我们指定的安全通道发送。任何在聊天里向你索要助记词、私钥或验证码的人，都是冒充者。</p>
+              </div>
+            </div>
+            <div class="rule">
+              <div class="rule-no">R2</div>
+              <div>
+                <h3 data-i18n="rules.2h">只帮本人找回</h3>
+                <p data-i18n="rules.2p">我们只为钱包主人本人工作。受理前，你只需留下一句书面声明：<strong>「钱包是我的」</strong>——声明留痕、可追责。会把词弄丢的人记不清钱包细节很正常，我们不会拿年代、金额、交易记录这类问题为难你；但不是本人的钱包，我们一概不碰。</p>
+              </div>
+            </div>
+            <div class="rule">
+              <div class="rule-no">R3</div>
+              <div>
+                <h3 data-i18n="rules.3h">先约定留痕，后动手</h3>
+                <p data-i18n="rules.3p">动手之前，收费方式先讲明、先留痕：找回成功收 40%，不成功不收费。你回一句确认，约定即成立；大额资产另签电子合同。没有口头生意，也没有事后加价。</p>
+              </div>
+            </div>
+            <div class="rule">
+              <div class="rule-no">R4</div>
+              <div>
+                <h3 data-i18n="rules.4h">离线运算，隔离环境</h3>
+                <p data-i18n="rules.4p">找回运算在不联网的隔离环境中进行。你提供的词料不经过任何在线服务、不上传任何云端。</p>
+              </div>
+            </div>
+            <div class="rule">
+              <div class="rule-no">R5</div>
+              <div>
+                <h3 data-i18n="rules.5h">结果先行，费用后结</h3>
+                <p data-i18n="rules.5p">我们先证明找回结果真实有效，再按事先约定结算成功费。顺序反过来谈的，不是我们。</p>
+              </div>
+            </div>
+            <div class="rule">
+              <div class="rule-no">R6</div>
+              <div>
+                <h3 data-i18n="rules.6h">词料结案销毁</h3>
+                <p data-i18n="rules.6p">案件结束，你提供的全部词料随即销毁并留销毁记录，不留存、不备份、不挪作他用。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROCESS -->
+      <section class="block" id="process">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-no">03</span>
+            <h2 data-i18n="proc.h">你只需要三步</h2>
+            <span class="sec-en">THREE STEPS — THAT'S ALL</span>
+          </div>
+          <p class="lead" data-i18n="proc.lead">我们把流程压到最简：<strong>不让你找地址、不让你填资料、不让你准备证明材料。</strong>你全程只做三件事，每件都是一句话的事。</p>
+          <div class="steps">
+            <div class="step">
+              <span class="step-ghost" aria-hidden="true">01</span>
+              <div class="step-no">STEP 1</div>
+              <h3 data-i18n="proc.1h">说一句情况</h3>
+              <p data-i18n="proc.1p">缺了几个词、顺序乱了、词抄错了，还是忘了隐藏钱包口令——一句话说清就行。不用找地址，不用算金额，不用回忆钱包历史。</p>
+            </div>
+            <div class="step">
+              <span class="step-ghost" aria-hidden="true">02</span>
+              <div class="step-no">STEP 2</div>
+              <h3 data-i18n="proc.2h">回一句确认</h3>
+              <p data-i18n="proc.2p">把下面这句话回复给我们，声明与约定一次完成（资产超过 10 万美元的大单，多一步签电子合同）：</p>
+              <div class="quote" data-i18n="proc.2q">钱包是我的，找回成功付 40%，我接受</div>
+            </div>
+            <div class="step">
+              <span class="step-ghost" aria-hidden="true">03</span>
+              <div class="step-no">STEP 3</div>
+              <h3 data-i18n="proc.3h">通过安全通道发残缺词</h3>
+              <p data-i18n="proc.3p">按我们给的安全通道，把你手里残缺的词发过来。注意：不要在普通聊天里发词。发完，你的事就全部结束了。</p>
+            </div>
+          </div>
+          <div class="after">
+            <h3><span data-i18n="proc.afterh1">之后的事，</span><span class="steel" data-i18n="proc.afterh2">全部由我们完成</span></h3>
+            <p data-i18n="proc.afterp">能不能找回、怎么找、资产在哪条链上、值多少钱、怎么结算交付——都不用你操心。有结果，我们第一时间通知你。</p>
+            <ul>
+              <li data-i18n="proc.a1">可行性评估</li>
+              <li data-i18n="proc.a2">离线穷举校验</li>
+              <li data-i18n="proc.a3">全链扫描核查</li>
+              <li data-i18n="proc.a4">资产核对</li>
+              <li data-i18n="proc.a5">按约结算与交付</li>
+              <li data-i18n="proc.a6">词料结案销毁</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEE -->
+      <section class="block" id="fee">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-no">04</span>
+            <h2 data-i18n="fee.h">收费</h2>
+            <span class="sec-en">PRICING</span>
+          </div>
+          <div class="fee-grid">
+            <div>
+              <div class="fee-big">40%</div>
+              <div class="fee-big-label" data-i18n="fee.biglabel">成功费 · 按找回资产价值计</div>
+              <div><span class="fee-zero" data-i18n="fee.zero">不成功 = ¥0 / $0 · 一分不收</span></div>
+            </div>
+            <ul class="fee-terms">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#5b93f5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="fee.t1">不成功，不收费。评估后认为不可行，我们会直接告诉你，不收评估费、不收咨询费。</span></li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#5b93f5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="fee.t2">成功费按找回时资产价值的 40% 计算，计价与结算方式在动手前先约定、留痕，不事后加价。</span></li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#5b93f5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="fee.t3">缺 3 词等需要 GPU 运算的情形，细节在评估时单独谈定——仍遵循「不成功不收费」，且不承诺找回时间。</span></li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#5b93f5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="fee.t4">为什么敢这样收费：因为找回结果可以当场验证，资产回到你手里没有灰色地带。</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHECKER -->
+      <section class="block" id="check">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-no">05</span>
+            <h2 data-i18n="check.h">可行性自查</h2>
+            <span class="sec-en">FEASIBILITY CHECK</span>
+          </div>
+          <p class="lead" data-i18n="check.lead">回答三个问题，立刻得到初步结论。这个工具只在你的浏览器里运行，不收集、不上传任何信息。</p>
+          <div class="checker">
+            <form id="checkForm">
+              <fieldset>
+                <legend data-i18n="check.q1">1 · 你的助记词出了什么问题？</legend>
+                <div class="pills" role="radiogroup">
+                  <label class="pill"><input type="radio" name="scenario" value="m1" /><span data-i18n="check.s1">缺 1 个词</span></label>
+                  <label class="pill"><input type="radio" name="scenario" value="m2" /><span data-i18n="check.s2">缺 2 个词</span></label>
+                  <label class="pill"><input type="radio" name="scenario" value="m3" /><span data-i18n="check.s3">缺 3 个词</span></label>
+                  <label class="pill"><input type="radio" name="scenario" value="m4" /><span data-i18n="check.s4">缺 4 个词或更多</span></label>
+                  <label class="pill"><input type="radio" name="scenario" value="order" /><span data-i18n="check.s5">词都在 · 顺序乱了</span></label>
+                  <label class="pill"><input type="radio" name="scenario" value="typo" /><span data-i18n="check.s6">有词抄错了</span></label>
+                  <label class="pill"><input type="radio" name="scenario" value="pass" /><span data-i18n="check.s7">忘了隐藏钱包口令</span></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend data-i18n="check.q2">2 · 你手边有钱包地址吗？（没有也没关系）</legend>
+                <div class="pills" role="radiogroup">
+                  <label class="pill"><input type="radio" name="address" value="yes" /><span data-i18n="check.yes">有</span></label>
+                  <label class="pill"><input type="radio" name="address" value="no" /><span data-i18n="check.no">没有</span></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend data-i18n="check.q3">3 · 这个钱包是你本人的吗？</legend>
+                <div class="pills" role="radiogroup">
+                  <label class="pill"><input type="radio" name="proof" value="yes" /><span data-i18n="check.p1">是我本人的</span></label>
+                  <label class="pill"><input type="radio" name="proof" value="unsure" /><span data-i18n="check.p2">帮家人问的</span></label>
+                  <label class="pill"><input type="radio" name="proof" value="no" /><span data-i18n="check.p3">不是我的</span></label>
+                </div>
+              </fieldset>
+            </form>
+            <div class="verdict" id="verdict" role="status" aria-live="polite">
+              <div class="verdict-title" id="verdictTitle"></div>
+              <p id="verdictBody"></p>
+            </div>
+            <div class="checker-actions">
+              <button class="btn btn-primary" id="copyBtn" type="button" disabled data-i18n="check.copy">生成并复制咨询文本</button>
+              <span class="copy-ok" id="copyOk" data-i18n="check.copied">已复制 — 把它随私信一起发给我们即可</span>
+            </div>
+            <p class="bench-note" data-i18n="check.note">咨询文本只包含上面三个问题的答案，不含任何助记词信息。残缺词请勿随咨询发送，等受理后走安全通道。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="block" id="faq">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-no">06</span>
+            <h2 data-i18n="faq.h">常见问题</h2>
+            <span class="sec-en">FAQ</span>
+          </div>
+          <div class="faq">
+            <details class="faq-item">
+              <summary><span data-i18n="faq.1q">我要准备什么材料吗？</span><span class="pm">+</span></summary>
+              <div class="faq-body"><p data-i18n="faq.1a">不用。你只需要：一句话说清情况，回一句确认，再通过安全通道把残缺词发过来。地址、金额、钱包历史都不用你准备——那些由我们来查。</p></div>
+            </details>
+            <details class="faq-item">
+              <summary><span data-i18n="faq.2q">你们怎么保证不会拿走我的币？</span><span class="pm">+</span></summary>
+              <div class="faq-body"><p data-i18n="faq.2a">三重约束：约定先留痕、运算全程离线、结果先证明真实有效再结算费用。我们的账号与规则全部公开，靠口碑接单——卷走一单，等于砸掉整个生意。</p></div>
+            </details>
+            <details class="faq-item">
+              <summary><span data-i18n="faq.3q">缺了 4 个词，真的没办法吗？</span><span class="pm">+</span></summary>
+              <div class="faq-body"><p data-i18n="faq.3a">在没有额外线索时，组合空间大到不切实际，我们不会给你虚假希望。但如果你有部分字母、旧备份残片、抄写习惯等线索，情况会完全不同——可以先发来自查评估。</p></div>
+            </details>
+            <details class="faq-item">
+              <summary><span data-i18n="faq.4q">12 个词和 24 个词都能做吗？</span><span class="pm">+</span></summary>
+              <div class="faq-body"><p data-i18n="faq.4a">都可以。词数、缺失位置和已知线索共同决定可行性，评估后我们会给你明确结论。</p></div>
+            </details>
+            <details class="faq-item">
+              <summary><span data-i18n="faq.5q">大概要多久？</span><span class="pm">+</span></summary>
+              <div class="faq-body"><p data-i18n="faq.5a">我们不承诺时间。本站公布的耗时数字只是内部自测参考，不是个案承诺。能给你的保证只有一条：有结果，第一时间通知你。</p></div>
+            </details>
+            <details class="faq-item">
+              <summary><span data-i18n="faq.6q">支持哪些钱包？</span><span class="pm">+</span></summary>
+              <div class="faq-body"><p data-i18n="faq.6a">凡是遵循 BIP39 标准的钱包都可以评估，包括 Ledger、Trezor、MetaMask、Trust Wallet、Electrum 等；隐藏钱包（passphrase）情形按线索强度单独评估。</p></div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- WARNING + CONTACT -->
+      <section class="block" id="contact">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-no">07</span>
+            <h2 data-i18n="ct.h">联系我们 · 防冒充</h2>
+            <span class="sec-en">CONTACT &amp; ANTI-SCAM</span>
+          </div>
+          <div class="warn-panel">
+            <h3>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4L2.5 20h19L12 4z" stroke="#e58a7d" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="#e58a7d" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.15" fill="#e58a7d"/></svg>
+              <span data-i18n="warn.h">冒充警告</span>
+            </h3>
+            <ul>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#e58a7d" stroke-width="2.6" stroke-linecap="round"/></svg><span data-i18n="warn.1">词钥安全不会在聊天里向你索要助记词、私钥或任何验证码；残缺词只走我们指定的安全通道。</span></li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#e58a7d" stroke-width="2.6" stroke-linecap="round"/></svg><span data-i18n="warn.2">我们不会要求你把资产转到任何「验证地址」「安全地址」。</span></li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#e58a7d" stroke-width="2.6" stroke-linecap="round"/></svg><span data-i18n="warn.3">我们不预收费用。任何先交钱的「词钥安全」，都是假的。</span></li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#7ed3a7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="warn.4">一切合作以本页规则为准：先约定留痕、不成功不收费。发现冒充，请保留证据并在原平台举报。</span></li>
+            </ul>
+          </div>
+          <div class="contact-grid">
+            <div class="contact-card">
+              <h3 data-i18n="ct.1h">官方账号</h3>
+              <p data-i18n="ct.1p">在你找到我们的平台上，直接回复我们的帖子或私信发帖账号即可。目前已核实建成的官方账号：</p>
+              <div class="platforms">
+                <span>Reddit · u/CiYao_SeedRecovery</span><span>BitcoinTalk · CiYaoRecovery</span><span>Blocktrainer · CiYaoSecurity</span><span>Bitcoin Stack Exchange · CiYao Security</span>
+              </div>
+              <p class="bench-note" data-i18n="ct.soon">知乎、微博、小红书、B站等中文平台账号正在开通中——正式开通前，自称词钥安全的中文平台账号均为冒充，请勿轻信。</p>
+            </div>
+            <div class="contact-card">
+              <h3 data-i18n="ct.2h">咨询时，只说一句话</h3>
+              <p data-i18n="ct.2p">不用准备任何材料。一句话说清你的情况——缺了几个词、顺序乱了、抄错了还是忘了口令——剩下的按三步流程走，其余全部由我们完成。</p>
+              <ul style="margin-top:14px;">
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#5b93f5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="ct.2a">第一步：一句话说清情况</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#5b93f5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="ct.2b">第二步：回一句「钱包是我的，找回成功付 40%，我接受」</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#5b93f5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="ct.2c">第三步：通过安全通道发残缺词</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#e58a7d" stroke-width="2.6" stroke-linecap="round"/></svg><span data-i18n="ct.2d">不要在聊天里发送：助记词、私钥、任何验证码</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap foot-in">
+        <div class="foot-brand">
+          <svg width="24" height="24" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M24 3l15 5.4V22c0 10.4-6.4 18.6-15 23C15.4 40.6 9 32.4 9 22V8.4L24 3z" stroke="#5b93f5" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="24" cy="20" r="5" stroke="#93baff" stroke-width="3"/>
+            <path d="M24 25v8" stroke="#93baff" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <span><span data-i18n="brand">词钥安全</span> · CiYao Security</span>
+        </div>
+        <div class="foot-note" data-i18n="foot.note">助记词找回 · 仅限钱包主人本人 · 不成功不收费 · © 2026</div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- i18n ---------- */
+        var EN = {
+          "brand": "CiYao Security",
+          "nav.services": "Services", "nav.rules": "Rules", "nav.process": "3 Steps", "nav.fee": "Pricing",
+          "nav.check": "Feasibility Check", "nav.faq": "FAQ", "nav.contact": "Contact",
+          "hero.tag": "BIP39 MNEMONIC RECOVERY",
+          "hero.h1a": "A few missing words",
+          "hero.h1b": "do not mean your assets are gone.",
+          "hero.sub": "CiYao Security does one thing only: recover lost BIP39 seed phrases for the wallet owner. Offline and air-gapped, we enumerate and verify every candidate until the missing, mis-ordered or mis-copied words are found. You pay only if we succeed — no recovery, no fee. You do three simple things; we handle everything else.",
+          "hero.cta1": "See the 3 steps", "hero.cta2": "Run a feasibility check first",
+          "hero.note": "Never send your seed phrase in an ordinary chat — not even a partial one. Partial words go only through the secure channel we specify. Anyone asking for a seed phrase, private key or verification code in a chat is an impostor.",
+          "dev.state": "VERIFYING OFFLINE", "dev.missing": "MISSING",
+          "dev.r1k": "KNOWN WORDS", "dev.r1v": "words", "dev.r2k": "ENVIRONMENT", "dev.r2v": "Offline · air-gapped",
+          "dev.r3k": "SEARCH SPACE", "dev.r4k": "FEASIBILITY", "dev.r4v": "HIGH",
+          "dev.cap": "// Illustration only: these words are a demo and belong to no real wallet",
+          "strip.1b": "success fee", "strip.1s": "Charged on the value of the recovered assets, only after a successful recovery",
+          "strip.2b": "No recovery · No fee", "strip.2s": "If our assessment says it cannot be done, you still pay nothing",
+          "strip.3b": "Owners only", "strip.3s": "We recover wallets only for their owner — nobody else's case is accepted",
+          "strip.4b": "Offline · destroyed after", "strip.4s": "All computation runs offline; your word material is destroyed when the case closes",
+          "svc.h": "What we can recover",
+          "svc.lead": "BIP39 phrases are drawn from a public 2,048-word list and carry a built-in checksum. As long as the damage stays within a controllable range, the correct combination can be enumerated and verified one by one. The figures below come from our own in-house testing — they are reference only. We promise no recovery time for any individual case; the moment there is a result, we notify you.",
+          "svc.badge": "The table below is in-house test data — not a service promise",
+          "svc.th1": "Situation", "svc.th2": "Details", "svc.th3": "In-house test (not a promise)",
+          "svc.r1a": "1 word missing", "svc.r1b": "All other words and their order intact — the most standard case", "svc.r1c": "~3 seconds",
+          "svc.r2a": "2 words missing", "svc.r2b": "Missing positions known or unknown — the search space stays manageable", "svc.r2c": "~60 seconds",
+          "svc.r3a": "Words out of order", "svc.r3b": "All 12 / 24 words present, but recorded or entered in the wrong order", "svc.r3c": "~6–9.5 hours",
+          "svc.r4a": "Copying / spelling errors", "svc.r4b": "A letter copied wrong, or a similar-looking word mistaken for another", "svc.r4c": "Edit-distance enumeration",
+          "svc.r5a": "3 words missing", "svc.r5b": "The search space grows sharply and needs GPU compute; assessed first, then we decide", "svc.r5c": "~109 hrs on CPU · GPU required",
+          "svc.r6a": "Forgotten hidden-wallet passphrase", "svc.r6b": "The BIP39 passphrase (the “25th word”) is lost, but you remember its length, character set or fragments", "svc.r6c": "Assessed by strength of clues",
+          "svc.note": "In-house test data by CiYao Security, December 2026, on ordinary CPU hardware — for internal reference only, not a service promise. Each case differs with phrase length (12 / 24), missing positions and available clues. We make no promise about recovery time; we notify you the moment there is a result.",
+          "dec.h": "What we decline",
+          "dec.1": "4 or more words missing with no other usable clues — the search space is beyond practical reach, and we will not sell you false hope",
+          "dec.2": "The wallet is not yours, or you refuse to make the written statement “the wallet is mine” — declined, always",
+          "dec.3": "Someone else's wallet, or assets of unclear origin — declined, at any price",
+          "dlv.h": "You don't need to find your address",
+          "dlv.p": "You do not need to provide a wallet address, and you do not need to prepare any documents. If you happen to have the address at hand, it helps us verify faster; if not, that is fine — we scan the relevant chains and check for the assets ourselves. Finding addresses, checking assets and reading chain records is our job, not your homework.",
+          "rules.h": "Non-negotiable rules",
+          "rules.lead": "Mnemonic recovery sits on a knife's edge of trust: you fear we might take your coins, and scammers exploit exactly this kind of service. So every rule is written out in the open — if any one of them is broken, there is no deal.",
+          "rules.1h": "Never send words in a chat",
+          "rules.1p": "In ordinary chats, DMs or email, do not send any seed words — complete or partial. Partial words are sent only after a case is accepted, through the secure channel we specify. Anyone asking for your seed phrase, private key or a verification code in a chat is an impostor.",
+          "rules.2h": "Owners only",
+          "rules.2p": "We work only for the wallet's owner. Before we start, all we ask is one written statement from you: “the wallet is mine” — recorded, and you are accountable for it. People who lose seed words often cannot recall wallet details, and that is normal; we will never quiz you on dates, amounts or transaction history. But if the wallet is not yours, we will not touch it.",
+          "rules.3h": "Agreed and recorded first, work second",
+          "rules.3p": "Before any work starts, the fee terms are stated clearly and put on record: 40% on success, nothing if we fail. Your one-line confirmation makes the agreement; large cases sign an e-contract instead. No verbal deals, no price changes afterwards.",
+          "rules.4h": "Offline, air-gapped computation",
+          "rules.4p": "Recovery runs on machines with no network connection. The word material you provide never passes through any online service or cloud.",
+          "rules.5h": "Result first, fee last",
+          "rules.5p": "We first prove the recovery is real and valid; only then is the success fee settled as agreed. Anyone who wants it the other way round is not us.",
+          "rules.6h": "Material destroyed at case close",
+          "rules.6p": "When a case closes, all word material you provided is destroyed, with the destruction recorded — never retained, backed up, or used for anything else.",
+          "proc.h": "You only do three things",
+          "proc.lead": "We have stripped the process to the minimum: no address to find, no forms to fill, no evidence to prepare. You do three things in total — each is a single sentence.",
+          "proc.1h": "Say it in one sentence",
+          "proc.1p": "How many words are missing, the order is scrambled, a word was copied wrong, or the hidden-wallet passphrase is forgotten — one sentence is enough. No address, no amounts, no wallet history.",
+          "proc.2h": "Reply with one confirmation",
+          "proc.2p": "Send us the sentence below — statement and agreement in one line (for assets over USD 100,000, one extra step: an e-contract):",
+          "proc.2q": "The wallet is mine. If recovery succeeds, I pay 40%. I accept.",
+          "proc.3h": "Send the partial words via the secure channel",
+          "proc.3p": "Use the secure channel we give you to send the partial words you still have. Never send words in an ordinary chat. Once sent, you are done — completely.",
+          "proc.afterh1": "Everything after that", "proc.afterh2": "is on us",
+          "proc.afterp": "Whether it can be recovered, how, which chain the assets are on, what they are worth, how settlement and delivery work — none of it is your concern. The moment there is a result, we notify you.",
+          "proc.a1": "Feasibility assessment", "proc.a2": "Offline enumeration & verification", "proc.a3": "Full-chain scanning",
+          "proc.a4": "Asset verification", "proc.a5": "Settlement & delivery as agreed", "proc.a6": "Word material destroyed",
+          "fee.h": "Pricing", "fee.biglabel": "success fee · on recovered asset value",
+          "fee.zero": "No recovery = $0 · you pay nothing",
+          "fee.t1": "No recovery, no fee. If our assessment says it cannot be done, we tell you straight — no assessment fee, no consultation fee.",
+          "fee.t2": "The success fee is 40% of the asset value at recovery; valuation and settlement are agreed and put on record before work begins — no price changes afterwards.",
+          "fee.t3": "Cases needing GPU compute (e.g. 3 missing words) are detailed at assessment — still strictly no recovery, no fee, and no promise about recovery time.",
+          "fee.t4": "Why we can charge this way: a recovery result can be verified on the spot, and the assets end up back in your hands — there is no grey area.",
+          "check.h": "Feasibility self-check",
+          "check.lead": "Answer three questions for an instant preliminary verdict. This tool runs entirely in your browser — nothing is collected or uploaded.",
+          "check.q1": "1 · What happened to your seed phrase?",
+          "check.s1": "1 word missing", "check.s2": "2 words missing", "check.s3": "3 words missing",
+          "check.s4": "4+ words missing", "check.s5": "All words · wrong order", "check.s6": "A word copied wrong", "check.s7": "Forgot the hidden-wallet passphrase",
+          "check.q2": "2 · Do you have the wallet address at hand? (Fine if not)",
+          "check.yes": "Yes", "check.no": "No",
+          "check.q3": "3 · Is this wallet yours?",
+          "check.p1": "Yes, it's mine", "check.p2": "Asking for family", "check.p3": "Not mine",
+          "check.copy": "Generate & copy enquiry text", "check.copied": "Copied — paste it into your message to us",
+          "check.note": "The enquiry text contains only your three answers — no seed material. Do not send partial words with your enquiry; they go through the secure channel after your case is accepted.",
+          "faq.h": "FAQ",
+          "faq.1q": "Do I need to prepare any documents?",
+          "faq.1a": "No. You only: describe your situation in one sentence, reply with one confirmation, and send the partial words through the secure channel. Addresses, amounts and wallet history are ours to work out — not yours to prepare.",
+          "faq.2q": "How do I know you won't take my coins?",
+          "faq.2a": "Three safeguards: the agreement is put on record first, all computation runs offline, and the result is proven real before any fee is settled. Our accounts and rules are public and our business runs on reputation — stealing one job would end the whole business.",
+          "faq.3q": "Four words missing — is it really hopeless?",
+          "faq.3a": "With no extra clues, the search space is beyond practical reach, and we won't sell false hope. But partial letters, fragments of an old backup, or your copying habits can change the picture completely — send them for an assessment.",
+          "faq.4q": "Do you handle both 12- and 24-word phrases?",
+          "faq.4a": "Yes. Phrase length, missing positions and available clues together determine feasibility; after assessment we give you a clear verdict.",
+          "faq.5q": "How long does it take?",
+          "faq.5a": "We do not promise times. The figures published on this site are in-house test data for reference only, not a commitment for your case. The one promise we make: the moment there is a result, we notify you.",
+          "faq.6q": "Which wallets are supported?",
+          "faq.6a": "Any wallet following the BIP39 standard can be assessed, including Ledger, Trezor, MetaMask, Trust Wallet and Electrum. Hidden-wallet (passphrase) cases are assessed by the strength of your clues.",
+          "ct.h": "Contact · Anti-scam",
+          "warn.h": "Impostor warning",
+          "warn.1": "CiYao Security will never ask for a seed phrase, private key or verification code in a chat; partial words go only through the secure channel we specify.",
+          "warn.2": "We will never ask you to move assets to any “verification address” or “safe address”.",
+          "warn.3": "We never charge upfront. Any “CiYao Security” that wants money first is fake.",
+          "warn.4": "Every engagement follows the rules on this page: agreed and recorded first, no recovery no fee. If you spot an impostor, keep the evidence and report it on the platform.",
+          "ct.1h": "Official accounts",
+          "ct.1p": "Reply to our post, or DM the posting account, on the platform where you found us. Official accounts verified so far:",
+          "ct.soon": "Accounts on Zhihu, Weibo, Xiaohongshu and Bilibili are being set up. Until they are announced, any Chinese-platform account claiming to be CiYao Security is an impostor — do not trust it.",
+          "ct.2h": "Enquiring takes one sentence",
+          "ct.2p": "No documents to prepare. Just say what happened in one sentence — words missing, order scrambled, a word copied wrong, or a forgotten passphrase — then follow the three steps. We handle everything else.",
+          "ct.2a": "Step 1: describe your situation in one sentence",
+          "ct.2b": "Step 2: reply “The wallet is mine. If recovery succeeds, I pay 40%. I accept.”",
+          "ct.2c": "Step 3: send the partial words via the secure channel",
+          "ct.2d": "Never send in a chat: seed words, a private key, or any verification code",
+          "foot.note": "Mnemonic recovery · wallet owners only · no recovery, no fee · © 2026"
+        };
+
+        var ZH_ORIGINALS = {};
+        var nodes = document.querySelectorAll("[data-i18n]");
+        nodes.forEach(function (el) { ZH_ORIGINALS[el.getAttribute("data-i18n")] = el.textContent; });
+
+        var lang = "zh";
+        var langBtn = document.getElementById("langBtn");
+        function applyLang(next) {
+          lang = next;
+          nodes.forEach(function (el) {
+            var key = el.getAttribute("data-i18n");
+            el.textContent = lang === "en" ? (EN[key] || ZH_ORIGINALS[key]) : ZH_ORIGINALS[key];
+          });
+          document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+          langBtn.textContent = lang === "en" ? "中文" : "EN";
+          evaluate();
+        }
+        langBtn.addEventListener("click", function () { applyLang(lang === "en" ? "zh" : "en"); });
+
+        /* ---------- mnemonic grid scan animation ---------- */
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reduceMotion) {
+          var tiles = Array.prototype.slice.call(document.querySelectorAll("#tiles .tile"));
+          var idx = 0;
+          setInterval(function () {
+            tiles.forEach(function (t) { t.classList.remove("scan"); });
+            tiles[idx % tiles.length].classList.add("scan");
+            idx++;
+          }, 650);
+        }
+
+        /* ---------- feasibility checker ---------- */
+        var V = {
+          zh: {
+            addrScan: { level: "ok", title: "可以受理 — 没有地址也没关系", body: "不需要你提供地址：我们会自己在链上扫描核查候选组合名下是否有对应资产。你什么都不用准备，按三步流程联系我们即可：说一句情况、回一句确认、通过安全通道发残缺词。" },
+            proofNo: { level: "no", title: "无法受理 — 不是本人钱包", body: "词钥安全只帮钱包主人本人找回。不是你本人的钱包，无论金额多大、报酬多高，一律不接。" },
+            m1: { level: "ok", title: "高度可行 — 标准情形", body: "缺 1 个词、其余完整，是条件最标准、可行性最高的一种。可以直接按三步流程联系我们：说一句情况、回一句确认、通过安全通道发残缺词。" },
+            m2: { level: "ok", title: "可行 — 候选空间可控", body: "缺 2 个词的候选空间仍在可控范围内。缺失位置是否已知会影响评估细节，我们看过你的情况后会给明确结论。" },
+            order: { level: "ok", title: "可行 — 词都在就有办法", body: "词序错乱靠排列穷举逐一校验。词数越多排列空间越大，24 词情形会在评估时单独测算；我们不承诺时间，有结果第一时间通知你。" },
+            typo: { level: "ok", title: "可行 — 枚举相近词", body: "抄写或拼写错误通过编辑距离枚举相近词逐一校验。前提是错误个数有限——如果大面积抄错，请在咨询时如实说明。" },
+            m3: { level: "mid", title: "可行，但需要 GPU 与单独评估", body: "缺 3 个词的组合空间显著变大，需要 GPU 算力，先评估再决定是否受理——仍遵循不成功不收费，且不承诺时间。任何额外线索（部分字母、备份残片）都能大幅改善局面。" },
+            pass: { level: "mid", title: "视线索而定 — 先评估", body: "隐藏钱包口令能否找回，取决于你还记得多少：长度、大致字符构成、用过的片段、输入习惯。线索越具体，可行性越高。咨询时把记得的都用一句话带上即可。" },
+            m4: { level: "no", title: "基本不可行 — 但先别删备份", body: "缺 4 个词及以上且无线索时，组合空间大到不切实际，我们不会给你虚假希望。但请保留一切备份与残片：哪天多找到一个词、一个字母或一张旧照片，局面就可能完全不同。" },
+            unsure: "另：如果是帮家人问的，需要钱包主人本人来完成第二步的确认——声明与约定必须由主人本人作出。"
+          },
+          en: {
+            addrScan: { level: "ok", title: "Accepted — no address needed", body: "You do not need to provide an address: we scan the relevant chains ourselves to check whether candidate combinations hold the assets. Nothing to prepare — just follow the three steps: describe your situation in one sentence, reply with the confirmation, and send the partial words via the secure channel." },
+            proofNo: { level: "no", title: "Declined — not your wallet", body: "CiYao Security recovers wallets only for their owner. If the wallet is not yours, we decline regardless of the amount or the fee offered." },
+            m1: { level: "ok", title: "Highly feasible — the standard case", body: "One missing word with everything else intact is the cleanest, most feasible case there is. Just follow the three steps: describe your situation in one sentence, reply with the confirmation, and send the partial words via the secure channel." },
+            m2: { level: "ok", title: "Feasible — search space is manageable", body: "Two missing words keep the search space manageable. Whether the missing positions are known affects the assessment details; we give a clear verdict once we see your situation." },
+            order: { level: "ok", title: "Feasible — if all words exist, there is a way", body: "Wrong order is handled by enumerating permutations and verifying each one. Longer phrases have larger permutation spaces and are estimated individually at assessment. We promise no timeline — we notify you the moment there is a result." },
+            typo: { level: "ok", title: "Feasible — neighbouring words are enumerated", body: "Copying and spelling errors are handled by enumerating edit-distance neighbours and verifying each one — as long as the number of errors is small. If many words may be wrong, say so honestly in your enquiry." },
+            m3: { level: "mid", title: "Feasible, but needs GPU and a separate assessment", body: "Three missing words expand the search space sharply and need GPU compute; we assess first, then decide — still no recovery, no fee, and no promised timeline. Any extra clue (partial letters, backup fragments) improves the picture dramatically." },
+            pass: { level: "mid", title: "Depends on your clues — assessment first", body: "Passphrase recovery depends on what you still remember: length, likely character set, fragments you may have used, typing habits. The more specific the clues, the higher the feasibility. Just include what you remember in your one-sentence description." },
+            m4: { level: "no", title: "Not realistically feasible — but keep your backups", body: "With 4+ words missing and no clues, the search space is beyond practical reach, and we will not sell false hope. Keep every backup and fragment anyway: one more word, letter or old photo can change the picture completely." },
+            unsure: "Note: if you are asking for a family member, the wallet's owner must personally make the step-2 confirmation — the statement and agreement have to come from the owner."
+          }
+        };
+        var LABELS = {
+          zh: { m1: "缺 1 个词", m2: "缺 2 个词", m3: "缺 3 个词", m4: "缺 4 个词或更多", order: "词都在 · 顺序乱了", typo: "有词抄错了", pass: "忘了隐藏钱包口令", yes: "有", no: "没有", pYes: "是我本人的", pUnsure: "帮家人问的", pNo: "不是我的" },
+          en: { m1: "1 word missing", m2: "2 words missing", m3: "3 words missing", m4: "4+ words missing", order: "All words · wrong order", typo: "A word copied wrong", pass: "Forgot the hidden-wallet passphrase", yes: "Yes", no: "No", pYes: "Yes, it's mine", pUnsure: "Asking for family", pNo: "Not mine" }
+        };
+
+        var form = document.getElementById("checkForm");
+        var verdict = document.getElementById("verdict");
+        var verdictTitle = document.getElementById("verdictTitle");
+        var verdictBody = document.getElementById("verdictBody");
+        var copyBtn = document.getElementById("copyBtn");
+        var copyOk = document.getElementById("copyOk");
+        var state = { scenario: null, address: null, proof: null };
+
+        function pick(name) {
+          var el = form.querySelector('input[name="' + name + '"]:checked');
+          return el ? el.value : null;
+        }
+
+        function evaluate() {
+          state.scenario = pick("scenario");
+          state.address = pick("address");
+          state.proof = pick("proof");
+          copyOk.classList.remove("show");
+          if (!state.scenario || !state.address || !state.proof) {
+            verdict.className = "verdict";
+            copyBtn.disabled = true;
+            return;
+          }
+          var dict = V[lang];
+          var r;
+          if (state.proof === "no") r = dict.proofNo;
+          else if (state.scenario === "m4") r = dict.m4;
+          else if (state.address === "no") r = dict.addrScan;
+          else r = dict[state.scenario];
+          var body = r.body;
+          if (state.proof === "unsure" && r !== dict.proofNo) body += " " + dict.unsure;
+          verdict.className = "verdict show " + r.level;
+          verdictTitle.textContent = "● " + r.title;
+          verdictBody.textContent = body;
+          copyBtn.disabled = false;
+        }
+        form.addEventListener("change", evaluate);
+
+        copyBtn.addEventListener("click", function () {
+          var L = LABELS[lang];
+          var proofLabel = state.proof === "yes" ? L.pYes : state.proof === "unsure" ? L.pUnsure : L.pNo;
+          var addrLabel = state.address === "yes" ? L.yes : L.no;
+          var text;
+          if (lang === "en") {
+            text = "[CiYao Security — Recovery Enquiry]\n" +
+              "Situation: " + L[state.scenario] + "\n" +
+              "Address at hand: " + addrLabel + "\n" +
+              "Wallet ownership: " + proofLabel + "\n" +
+              "Confirmation: The wallet is mine. If recovery succeeds, I pay 40%. I accept.\n" +
+              "(No seed words included — partial words will go through the secure channel, as instructed.)";
+          } else {
+            text = "【词钥安全 · 找回咨询】\n" +
+              "情况：" + L[state.scenario] + "\n" +
+              "手边有地址：" + addrLabel + "\n" +
+              "钱包归属：" + proofLabel + "\n" +
+              "确认：钱包是我的，找回成功付 40%，我接受。\n" +
+              "（未附任何助记词；残缺词将按要求通过安全通道发送。）";
+          }
+          function done() { copyOk.classList.add("show"); }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+          } else { fallback(); }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); done(); } catch (e) { /* clipboard unavailable */ }
+            document.body.removeChild(ta);
+          }
+        });
+
+        /* ---------- FAQ marker toggle ---------- */
+        document.querySelectorAll("details.faq-item").forEach(function (d) {
+          var pm = d.querySelector(".pm");
+          d.addEventListener("toggle", function () { pm.textContent = d.open ? "−" : "+"; });
+        });
+      })();
+    </script>
+  </body>
+</html>
